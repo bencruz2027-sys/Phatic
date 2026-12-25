@@ -91,6 +91,9 @@ h3 { align-self: stretch; font-size: 15px; padding-bottom: 10px; border-bottom: 
 .lines .x { flex: none; width: 44px; min-height: 34px; border: 0; background: none; color: var(--quiet); }
 .points { color: var(--velvet-soft); }
 
+.steps li { padding: 9px 0; max-width: 640px; }
+.steps .pill { margin-top: 12px; }
+
 /* status */
 .status-now { font-size: 26px; }
 .menu { width: min(100%, 420px); border: 1px solid var(--line); padding: 8px 18px; columns: 2; column-gap: 20px; }

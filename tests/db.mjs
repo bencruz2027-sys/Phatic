@@ -14,6 +14,10 @@ export async function makeDb() {
   const schema = readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
   await pg.exec(schema);
   await pg.exec(schema); // running it twice must be safe
+  const widget = readFileSync(new URL('../supabase/widget.sql', import.meta.url), 'utf8');
+  await pg.exec(widget);
+  await pg.exec(widget);
+  await pg.exec(schema); // and running the first file again later must not break the widget
 
   let queue = Promise.resolve();
   const as = (uid, fn, args = {}, raw) => {

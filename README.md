@@ -42,6 +42,13 @@ In this repository: **Settings > Pages > Deploy from a branch**, then `main` and
 
 **Sign up first.** The first person to join doesn't need an invite. Everyone after that does.
 
+## Add the iPhone widget
+
+1. Once, in Supabase: **SQL Editor**, paste in [`supabase/widget.sql`](supabase/widget.sql), and press **Run**.
+2. Then each person opens Phatic on their iPhone and follows **Home > iPhone widget**. It uses the free Scriptable app.
+
+The widget key in each person's script can only read what their own widget shows. iOS decides when widgets refresh, so changes can take several minutes or longer to appear.
+
 ## The rules
 
 | What | Points |
@@ -55,7 +62,7 @@ A day starts at midnight Chicago time. The limit and the time zone are at the to
 
 ## Change things
 
-- Statuses, wave words: `js/words.js` (new statuses also go in the list in `supabase/schema.sql`)
+- Statuses, wave words: `js/words.js` (new statuses also go in the list in `supabase/schema.sql`; after changing wave words, copy the widget script again)
 - Colors and fonts: the top of `css/style.css`
 
 ## Test

@@ -22,6 +22,7 @@ async function call(fn, args) {
 function friendly(e) {
   const m = e?.message || '';
   if (/fetch|network|load failed/i.test(m)) return 'No connection. Please try again.';
+  if (e?.code === 'PGRST202') return 'The widget isn’t set up in the database yet. Run supabase/widget.sql in Supabase first.';
   if (/rate limit|security purposes/i.test(m)) return 'Please wait a minute, then ask for a new code.';
   if (/not authorized/i.test(m)) return 'The sign-in email could not be sent to that address yet.';
   if (/expired|invalid.*(token|otp)/i.test(m)) return 'That code is wrong or has expired.';
@@ -125,7 +126,7 @@ async function enter() {
 
 const route = () => {
   const [page, id, sub] = location.hash.slice(1).split('/');
-  if (page === 'add') return { page };
+  if (page === 'add' || page === 'widget') return { page };
   const c = page === 'with' && hub.connections.find((x) => x.id === id);
   return c ? { page: 'with', c, sub } : { page: 'home' };
 };
@@ -160,7 +161,7 @@ function homePage() {
         s === p.status ? 'checked' : ''}>${cap(s)}</label>`).join('')}</fieldset>`
       : p.status ? `<div><p class="quiet small">Your status</p><p class="status-now">${cap(p.status)}</p><p class="quiet small">${ago(p.status_at)}</p></div>` : ''}
     </section></div></main>
-    <footer class="top"><button class="link" data-act="sign-out">Sign out</button></footer>`;
+    <footer class="top"><a class="link" href="#widget">iPhone widget</a><button class="link" data-act="sign-out">Sign out</button></footer>`;
 }
 
 function photoTile(c) {
@@ -245,14 +246,43 @@ function addPage() {
     </div></main>`;
 }
 
+function widgetPage() {
+  const people = hub.connections.map((c) => `<b>${esc(c.label)}</b>`).join(' or ');
+  return `<main><section class="block"><a class="link" href="#home">‹ Back to Home</a>
+    <h2 class="page-title">iPhone widget</h2>
+    <p class="quiet">Do this on your iPhone. It takes a few minutes, once.</p></section>
+    <section class="block"><ol class="lines steps">
+      <li><span>Install <a href="https://apps.apple.com/us/app/scriptable/id1405459188">Scriptable</a>, a free app.</span></li>
+      <li><span>Copy your script. It holds your private key, so don’t share it.<br>
+        <button class="pill solid" data-act="copy-script" ${ui.script ? '' : 'disabled'}>Copy my script</button></span></li>
+      <li><span>In Scriptable, tap +, paste, and tap the title at the top to name it Phatic. Press the play button to see a preview.</span></li>
+      <li><span>On your Home Screen, hold an empty spot, tap Edit, then Add Widget. Choose Scriptable and the medium size.</span></li>
+      <li><span>Hold the new widget and tap Edit Widget. For Script, choose Phatic. For Parameter, type the person’s name as it appears on your page${people ? `: ${people}` : ''}.</span></li>
+    </ol></section>
+    <section class="block"><h3>Good to know</h3>
+      <p>For another person, add another widget with their name. Drag same-size widgets onto each other to swipe between them.</p>
+      <p>The Lock Screen widget shows only a name and status, never a message.</p>
+      <p>Tapping the widget opens Phatic in Safari, so sign in there once too.</p>
+      ${ui.oldScript ? `<label class="field"><span>Select all of this and copy it</span><textarea readonly>${esc(ui.script)}</textarea></label>` : ''}
+      <button class="link" data-act="new-key">Lost your phone? Turn off old widgets</button></section></main>`;
+}
+
+async function prepareScript(fresh = false) {
+  const [key, code] = await Promise.all([call('widget_key', { fresh }),
+    fetch('widget/phatic-widget.js').then((r) => { if (!r.ok) throw new Error('No connection. Please try again.'); return r.text(); })]);
+  const values = { KEY: key, API: SUPABASE_URL, API_KEY: SUPABASE_KEY, SITE: location.origin + location.pathname,
+    WAVES: Object.fromEntries(Object.entries(WAVES).map(([k, v]) => [k, v.map(([, words]) => words)])) };
+  ui.script = code.replace(/"__([A-Z_]+)__"/g, (_, k) => JSON.stringify(values[k]));
+}
+
 function draw(slide = false) {
   if (!hub?.profile) return;
   const r = route(), waiting = hub.approvals.length + hub.requests.length;
   const tab = (href, text, on) => `<a href="${href}" ${on ? 'aria-current="page"' : ''}>${text}</a>`;
-  const page = r.page === 'add' ? addPage() : r.page === 'home' ? homePage()
+  const page = r.page === 'add' ? addPage() : r.page === 'widget' ? widgetPage() : r.page === 'home' ? homePage()
     : r.sub === 'message' ? messagePage(r.c) : r.sub === 'photos' ? photosPage(r.c) : personPage(r.c);
   app.innerHTML = `<div class="${slide ? 'slide-in' : ''}"><header class="top"><h1>Hey ${esc(hub.profile.first_name)}!</h1><time>${longDate()}</time></header>
-    <nav class="tabs" aria-label="Your people">${tab('#home', `Home${waiting ? ` (${waiting})` : ''}`, r.page === 'home')}${
+    <nav class="tabs" aria-label="Your people">${tab('#home', `Home${waiting ? ` (${waiting})` : ''}`, r.page === 'home' || r.page === 'widget')}${
       hub.connections.map((c) => tab(`#with/${c.id}`, esc(c.label), r.c === c)).join('')}${tab('#add', '+ add', r.page === 'add')}</nav>${page}</div>`;
   shown = JSON.stringify(hub);
   $('.edit')?.focus();
@@ -270,12 +300,13 @@ async function openPage() {
   const r = route();
   try {
     if (r.sub === 'message') { await fillThread(r.c); hub = await call('hub'); shown = JSON.stringify(hub); }
+    if (r.page === 'widget') { await prepareScript(); draw(); }
     if (r.sub === 'photos') { ui.mine = await call('my_photos', { conn: r.c.id }); draw(); }
   } catch (e) { toast(e.message); }
 }
 
 // Don't redraw under someone's fingers.
-const busy = () => dialog.open || ui.menu || ui.edit || ui.plan || ui.person || route().sub
+const busy = () => dialog.open || ui.menu || ui.edit || ui.plan || ui.person || route().sub || route().page === 'widget'
   || !!document.activeElement?.closest?.('form') || [...document.querySelectorAll('form input:not([type=radio]), textarea')].some((i) => i.value !== i.defaultValue);
 
 async function refresh(force) {
@@ -314,6 +345,10 @@ const actions = {
     if (navigator.share) { try { await navigator.share({ title: 'Phatic', text: 'Join me on Phatic', url }); } catch { /* closed */ } return; }
     try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { prompt('Copy this link:', url); }
   },
+  'copy-script': async () => {
+    try { await navigator.clipboard.writeText(ui.script); toast('Script copied'); } catch { ui.oldScript = true; draw(); $('textarea').select(); }
+  },
+  'new-key': async () => { await prepareScript(true); draw(); toast('Old widgets are off. Copy your new script.'); },
   'cancel-invite': async (el) => { await call('cancel_invite', { invite: el.dataset.id }); await refresh(true); },
   'edit-person': (el) => { ui.person = el.dataset.id; draw(); },
   'remove-person': (el) => {
@@ -462,4 +497,4 @@ async function start() {
 addEventListener('hashchange', () => { if (hub?.profile) openPage(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh().catch(() => {}); });
 setInterval(() => refresh().catch(() => {}), REFRESH_MS);
-start().then(() => { if (hub?.profile && route().sub) openPage(); });
+start().then(() => { if (hub?.profile && (route().sub || route().page === 'widget')) openPage(); });
