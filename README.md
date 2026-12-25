@@ -9,7 +9,7 @@ The website is plain HTML, CSS and JavaScript on GitHub Pages. Accounts, message
 You do this once.
 
 ### 1. Make the database
-1. Create a free project at [supabase.com](https://supabase.com).
+1. At [supabase.com/dashboard/new](https://supabase.com/dashboard/new), create an organization: name it Phatic, choose type **Personal** and plan **Free - $0/month**. The plan belongs to the organization, so this is where you choose Free. Then create a project inside it, also called Phatic. You don't need to connect the project to GitHub.
 2. Open **SQL Editor**, paste in everything from [`supabase/schema.sql`](supabase/schema.sql), and press **Run**.
 
 ### 2. Let it send sign-in emails

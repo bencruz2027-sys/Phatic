@@ -1,9 +1,7 @@
-/* Fonts. Headings use NORD once its file is added; Jost stands in until then.
-   To add it: put the file at fonts/nord.woff2 and remove the comment marks below. */
-/* @font-face { font-family: "Nord"; src: url("../fonts/nord.woff2") format("woff2"); font-display: swap; } */
-@font-face { font-family: "Jost"; src: url("../fonts/jost-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap;
+/* Headings: Archivo, set slightly wide. It is the closest free match to NORD by Fontastica. */
+@font-face { font-family: "Archivo"; src: url("../fonts/archivo-latin-ext-standard-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
   unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0; }
-@font-face { font-family: "Jost"; src: url("../fonts/jost-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap;
+@font-face { font-family: "Archivo"; src: url("../fonts/archivo-latin-standard-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212; }
 @font-face { font-family: "Instrument Sans"; src: url("../fonts/instrument-sans-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap;
   unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0; }
@@ -11,7 +9,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212; }
 
 :root {
-  --display: "Nord", "Jost", "Futura", sans-serif;
+  --display: "Archivo", "Helvetica Neue", sans-serif;
   --text: "Instrument Sans", "Helvetica Neue", Helvetica, sans-serif;
   --bg: #060203;
   --ink: #F4ECEC;
@@ -31,7 +29,7 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
   font: 16px/1.55 var(--text); overflow-x: hidden; overflow-wrap: anywhere; }
 h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
-h1, h2, h3, .display { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .05em; line-height: 1.12; }
+h1, h2, h3, .display { font-family: var(--display); font-weight: 400; font-stretch: 110%; text-transform: uppercase; letter-spacing: .04em; line-height: 1.15; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { opacity: .5; cursor: default; }
@@ -68,7 +66,7 @@ legend { padding: 0; color: var(--quiet); font-size: 14px; }
 
 /* header and tabs */
 .top { padding: calc(28px + env(safe-area-inset-top)) var(--side) 26px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.top h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 300; }
+.top h1 { font-size: clamp(23px, 4.2vw, 38px); font-weight: 300; }
 .top time { color: var(--quiet); font-size: 14px; white-space: nowrap; padding-top: 4px; }
 .tabs { display: flex; overflow-x: auto; background: var(--bar); padding: 0 calc(var(--side) - 14px); scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
@@ -82,9 +80,9 @@ main { max-width: 1180px; padding: clamp(32px, 5vw, 48px) var(--side) calc(72px 
 .col { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
 .block { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; }
 .block > * { max-width: 100%; }
-h3 { align-self: stretch; font-size: 17px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-.name { font-size: clamp(46px, 9vw, 76px); font-weight: 300; line-height: 1; color: var(--velvet-lit); }
-.page-title { font-size: clamp(30px, 6vw, 42px); font-weight: 300; }
+h3 { align-self: stretch; font-size: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.name { font-size: clamp(40px, 8vw, 66px); font-weight: 250; line-height: 1; color: var(--velvet-lit); }
+.page-title { font-size: clamp(26px, 5vw, 36px); font-weight: 300; }
 .lines { list-style: none; width: 100%; counter-reset: n; }
 .lines li { counter-increment: n; display: flex; gap: 12px; align-items: baseline; min-height: 34px; }
 .lines li::before { content: counter(n) "."; color: var(--quiet); min-width: 18px; }
@@ -100,7 +98,7 @@ h3 { align-self: stretch; font-size: 17px; padding-bottom: 10px; border-bottom: 
 .up { display: flex; flex-wrap: wrap; gap: 24px 28px; width: 100%; }
 .photo { flex: 0 1 232px; min-width: 150px; aspect-ratio: 3 / 4; background: var(--tile); overflow: hidden; display: grid; place-items: center; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.photo .display { font-size: 17px; font-weight: 300; color: var(--quiet); text-align: center; padding: 12px; }
+.photo .display { font-size: 15px; font-weight: 300; color: var(--quiet); text-align: center; padding: 12px; }
 .now { flex: 1 1 130px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
 .wave { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .latest { text-decoration: none; display: block; width: 100%; padding: 2px 0; }
@@ -128,8 +126,8 @@ h3 { align-self: stretch; font-size: 17px; padding-bottom: 10px; border-bottom: 
 /* sign-up, one step slides over to the next */
 .gate { min-height: 100dvh; display: grid; align-items: center; padding: 40px var(--side); overflow: hidden; }
 .gate > section { width: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 26px; }
-.gate h1 { font-size: clamp(42px, 12vw, 64px); font-weight: 300; }
-.gate h2 { font-size: clamp(24px, 6vw, 32px); font-weight: 300; }
+.gate h1 { font-size: clamp(38px, 11vw, 58px); font-weight: 300; }
+.gate h2 { font-size: clamp(21px, 5.4vw, 28px); font-weight: 300; }
 .drop { animation: drop .3s ease-out; }
 .slide-in { animation: slide-in .45s cubic-bezier(.2, .7, .2, 1); }
 .slide-out { animation: slide-out .28s ease-in forwards; }
